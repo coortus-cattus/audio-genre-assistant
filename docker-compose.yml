@@ -1,0 +1,44 @@
+services:
+  coordinator:
+    build: ./coordinator
+    container_name: coordinator
+    volumes:
+      - ./coordinator:/app
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+    networks:
+      - musicnet
+
+  bot:
+    build: ./bot
+    container_name: musicbot
+    env_file: .env
+    volumes:
+      - ./bot:/app
+    command: ["python", "bot.py"]
+    depends_on:
+      - coordinator
+    networks:
+      - musicnet
+
+  classifier:
+    build: ./classifier
+    container_name: classifier
+    volumes:
+      - ./classifier:/app
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+    networks:
+      - musicnet
+
+  llm:
+    build: ./llm
+    container_name: llm
+    volumes:
+      - ./llm:/app
+    env_file: .env
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+    networks:
+      - musicnet
+
+networks:
+  musicnet:
+    external: true
